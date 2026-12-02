@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лаборатория: Миссия "Водород"</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .score {
+            text-align: right;
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .stage-title {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .guard-container {
+            display: flex;
+            align-items: center;
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 3px solid #ffc107;
+        }
+
+        .guard-image {
+            font-size: 5em;
+            margin-right: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .guard-speech {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+            position: relative;
+        }
+
+        .guard-speech::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 10px solid transparent;
+            border-right-color: #ffc107;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.1em;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .next-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            background: #764ba2;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-screen h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-screen .result {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .reaction-container {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px dashed #ffc107;
+        }
+
+        .reaction-equation {
+            font-size: 1.3em;
+            text-align: center;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .lab-scene {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 3px solid #2196f3;
+        }
+
+        .lab-equipment {
+            font-size: 4em;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🧪 Лаборатория: Миссия "Водород"</h1>
+            <p style="color: #666; font-size: 1.1em;">Помоги получить чистый водород для метеозонда!</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="score">Очки: <span id="scoreValue">0</span> / 10</div>
+
+        <div id="gameContent">
+            <!-- Контент генерируется через JavaScript -->
+        </div>
+
+        <div class="final-screen hidden" id="finalScreen">
+            <h2>🎉 Миссия завершена!</h2>
+            <div class="result" id="finalResult"></div>
+            <button class="restart-btn" onclick="restartGame()">🔄 Начать заново</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // ЭТАП 1: Физические свойства с охранником
+            {
+                stage: "ЭТАП 1: Таможня",
+                hasGuard: true,
+                guardText: "Стой! Я не пропущу газ, пока вы не опишете его!",
+                question: "Выбери верное досье на водород:",
+                options: [
+                    { text: "Тяжелее воздуха, хорошо растворяется в воде, имеет запах", correct: false },
+                    { text: "Легче воздуха, плохо растворяется в воде, без цвета и запаха", correct: true },
+                    { text: "Легче воздуха, но отлично растворяется в воде, желтого цвета", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Верно! Водород - самый лёгкий газ, без цвета и запаха. Плотность всего 0,089 г/л!",
+                    wrong: "❌ Неверно! Водород легче воздуха и плохо растворяется в воде."
+                }
+            },
+            {
+                stage: "ЭТАП 1: Таможня",
+                hasGuard: true,
+                guardText: "Ладно, пропустил. А как ты будешь его собирать?",
+                question: "У тебя есть два резервуара: 'Сосуд с водой' и 'Пустой сосуд'. Куда ты будешь направлять трубку?",
+                options: [
+                    { text: "Сосудом, перевёрнутым вверх дном (вытеснение воздуха)", correct: false },
+                    { text: "Вытеснением воды ИЛИ перевёрнутым вверх дном сосудом", correct: true },
+                    { text: "Только вытеснением воды", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Отлично! Водород можно собирать обоими способами, так как он легче воздуха и не растворяется в воде!",
+                    wrong: "❌ Водород можно собирать двумя способами: вытеснением воды и перевёрнутым сосудом!"
+                }
+            },
+
+            // ЭТАП 2: Химический конвейер
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 1",
+                hasLab: true,
+                labEmoji: "⚗️",
+                question: "Водород хочет отнять кислород (как восстановитель). С каким веществом он вступит в реакцию?",
+                options: [
+                    { text: "Фосфор (P)", correct: false },
+                    { text: "Оксид меди (CuO)", correct: true },
+                    { text: "Вода (H₂O)", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Верно! Водород реагирует с оксидами металлов, но НЕ реагирует с фосфором и кремнием!",
+                    wrong: "❌ Водород не реагирует с фосфором! Правильный ответ - оксид меди CuO."
+                }
+            },
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 1 (продолжение)",
+                hasLab: true,
+                labEmoji: "🔬",
+                question: "Отлично! Водород реагирует с CuO. Что получится на выходе?",
+                reaction: "CuO + H₂ → ?",
+                options: [
+                    { text: "Медь (Cu) + Вода (H₂O)", correct: true },
+                    { text: "Гидроксид меди Cu(OH)₂", correct: false },
+                    { text: "Сульфид меди CuS", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Победа! CuO + H₂ = Cu + H₂O. Водород восстановил медь!",
+                    wrong: "❌ Неправильно! Правильный ответ: Cu + H₂O"
+                }
+            },
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 2",
+                hasLab: true,
+                labEmoji: "⚗️",
+                question: "Теперь водород хочет забрать электроны (как окислитель). Кого он заставит поделиться электронами?",
+                options: [
+                    { text: "Хлор (Cl₂)", correct: false },
+                    { text: "Оксид железа (Fe₂O₃)", correct: false },
+                    { text: "Кальций (Ca)", correct: true }
+                ],
+                feedback: {
+                    correct: "✅ Верно! С щелочными и щелочно-земельными металлами водород выступает как окислитель!",
+                    wrong: "❌ С хлором водород будет восстановителем. Правильный ответ - кальций Ca."
+                }
+            },
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 2 (продолжение)",
+                hasLab: true,
+                labEmoji: "🔬",
+                question: "Кальций отдаёт электроны водороду. Что образуется?",
+                reaction: "Ca + H₂ → ?",
+                options: [
+                    { text: "Оксид кальция (CaO)", correct: false },
+                    { text: "Гидрид кальция (CaH₂)", correct: true },
+                    { text: "Гидроксид кальция Ca(OH)₂", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Победа! Ca + H₂ = CaH₂. Образовался гидрид кальция!",
+                    wrong: "❌ Неправильно! Правильный ответ: CaH₂ (гидрид кальция)"
+                }
+            },
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 3",
+                hasLab: true,
+                labEmoji: "⚗️",
+                question: "У нас есть оксиды. С каким из них вода прореагирует прямо сейчас?",
+                options: [
+                    { text: "Песок (SiO₂)", correct: false },
+                    { text: "Негашёная известь (CaO)", correct: true },
+                    { text: "Ржавчина (Fe₂O₃)", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Верно! Вода реагирует с основными оксидами (CaO), но не с SiO₂ и Fe₂O₃!",
+                    wrong: "❌ Вода не реагирует с SiO₂ и Fe₂O₃. Правильный ответ - CaO."
+                }
+            },
+            {
+                stage: "ЭТАП 2: Химический конвейер - Реакция 3 (продолжение)",
+                hasLab: true,
+                labEmoji: "🔬",
+                question: "Вода атакует CaO. Что мы получим в колбе?",
+                reaction: "CaO + H₂O → ?",
+                options: [
+                    { text: "Кислоту (H₂SiO₃)", correct: false },
+                    { text: "Гашёную известь / Щёлочь Ca(OH)₂", correct: true },
+                    { text: "Гидроксид железа Fe(OH)₃", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Победа! CaO + H₂O = Ca(OH)₂. Получили гашёную известь!",
+                    wrong: "❌ Неправильно! Правильный ответ: Ca(OH)₂"
+                }
+            },
+
+            // ЭТАП 3: Детектив
+            {
+                stage: "ЭТАП 3: Детектив",
+                hasLab: true,
+                labEmoji: "🕵️",
+                question: "В пробирке собран газ. Как доказать, что это именно водород?",
+                options: [
+                    { text: "Понюхать его", correct: false },
+                    { text: "Поднести горящую лучинку", correct: true },
+                    { text: "Капнуть туда йод", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Верно! При поднесении горящей лучинки водород сгорает с характерным хлопком!",
+                    wrong: "❌ Неправильно! Водород определяют по хлопку при поднесении огня."
+                }
+            },
+            {
+                stage: "ЭТАП 3: Детектив - Финал",
+                hasLab: true,
+                labEmoji: "⚠️",
+                question: "Ученик Петя не проверил водород на чистоту и поднёс огонь. Раздался взрыв! Как называется эта смесь?",
+                options: [
+                    { text: "Взрывчатая смесь", correct: false },
+                    { text: "Гремучая смесь (водород + кислород)", correct: true },
+                    { text: "Опасная смесь", correct: false }
+                ],
+                feedback: {
+                    correct: "✅ Верно! Это гремучая смесь. Чем ТИШЕ хлопок - тем ЧИЩЕ водород!",
+                    wrong: "❌ Неправильно! Это называется 'гремучая смесь'. Запомни: тихий хлопок = чистый водород!"
+                }
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const content = document.getElementById('gameContent');
+            
+            let guardHtml = '';
+            if (q.hasGuard) {
+                guardHtml = `
+                    <div class="guard-container">
+                        <div class="guard-image">👮</div>
+                        <div class="guard-speech">
+                            <strong>Охранник:</strong> "${q.guardText}"
+                        </div>
+                    </div>
+                `;
+            }
+
+            let labHtml = '';
+            if (q.hasLab) {
+                labHtml = `
+                    <div class="lab-scene">
+                        <div class="lab-equipment">${q.labEmoji}</div>
+                        <p style="color: #1976d2; font-weight: bold;">Лаборатория</p>
+                    </div>
+                `;
+            }
+
+            let reactionHtml = '';
+            if (q.reaction) {
+                reactionHtml = `<div class="reaction-container"><div class="reaction-equation">${q.reaction}</div></div>`;
+            }
+
+            content.innerHTML = `
+                <div class="stage-title">${q.stage}</div>
+                ${guardHtml}
+                ${labHtml}
+                <div class="question">
+                    <h3>${q.question}</h3>
+                    ${reactionHtml}
+                    <div class="options">
+                        ${q.options.map((opt, idx) => `
+                            <button class="option-btn" onclick="checkAnswer(${idx})">
+                                ${opt.text}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="feedback" id="feedback"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+                    ${currentQuestion < questions.length - 1 ? '➡️ Следующий вопрос' : '🏆 Завершить игру'}
+                </button>
+            `;
+
+            updateProgress();
+        }
+
+        function checkAnswer(idx) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (q.options[idx].correct) {
+                buttons[idx].classList.add('correct');
+                feedback.className = 'feedback show success';
+                feedback.textContent = q.feedback.correct;
+                score++;
+                document.getElementById('scoreValue').textContent = score;
+            } else {
+                buttons[idx].classList.add('wrong');
+                feedback.className = 'feedback show error';
+                feedback.textContent = q.feedback.wrong;
+                
+                // Подсветить правильный ответ
+                q.options.forEach((opt, i) => {
+                    if (opt.correct) buttons[i].classList.add('correct');
+                });
+            }
+
+            nextBtn.classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestion / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showFinalScreen() {
+            document.getElementById('gameContent').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            document.getElementById('progressFill').style.width = '100%';
+
+            const result = document.getElementById('finalResult');
+            let message = '';
+            
+            if (score === 10) {
+                message = `🌟 Превосходно! ${score}/10! Ты настоящий химик! Метеозонд запущен!`;
+            } else if (score >= 7) {
+                message = `👍 Отлично! ${score}/10! Хороший результат!`;
+            } else if (score >= 5) {
+                message = `📚 Неплохо! ${score}/10. Но стоит повторить материал.`;
+            } else {
+                message = `💪 ${score}/10. Не сдавайся! Попробуй ещё раз!`;
+            }
+            
+            result.textContent = message;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('scoreValue').textContent = '0';
+            document.getElementById('gameContent').classList.remove('hidden');
+            document.getElementById('finalScreen').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // Запуск игры
+        renderQuestion();
+    </script>
+</body>
+</html>
